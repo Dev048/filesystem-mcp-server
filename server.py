@@ -1,4 +1,5 @@
 import logging
+import os
 
 from mcp.server.mcpserver import MCPServer
 
@@ -100,5 +101,13 @@ def search_files(query: str, directory: str = "", max_results: int = 20):
 # --------------------------------------
 
 if __name__ == "__main__":
-    logger.info("Starting MCP server...")
-    mcp.run()
+    transport = os.environ.get("MCP_TRANSPORT", "stdio")
+    logger.info(f"Starting MCP server ({transport})...")
+
+    if transport == "stdio":
+        mcp.run()
+    elif transport == "http":
+        # Binds 127.0.0.1 by default; the SDK serves Streamable HTTP at /mcp.
+        mcp.run(transport="streamable-http", port=3001)
+    else:
+        raise SystemExit(f"Unknown MCP_TRANSPORT {transport!r}: use 'stdio' or 'http'")
