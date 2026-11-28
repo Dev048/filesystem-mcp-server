@@ -1,6 +1,6 @@
 import logging
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from resources.file_resources import (
     list_directory,
@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 # Create MCP server
 # --------------------------------------
 
-mcp = FastMCP(name="filesystem-mcp-server")
+mcp = MCPServer(name="filesystem-mcp-server")
 
 logger.info("Filesystem MCP Server initialized")
 
