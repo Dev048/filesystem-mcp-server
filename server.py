@@ -86,13 +86,7 @@ def create_directory(path: str):
 def delete_directory(path: str):
     logger.info(f"Deleting directory: {path}")
     return delete_directory_tool(path)
-# --------------------------------------
-# Server entry point
-# --------------------------------------
 
-if __name__ == "__main__":
-    logger.info("Starting MCP server...")
-    mcp.run()
 
 @mcp.tool()
 def search_files(query: str, directory: str = "", max_results: int = 20):
@@ -100,3 +94,11 @@ def search_files(query: str, directory: str = "", max_results: int = 20):
     logger.info(f"Searching files: {query}")
 
     return search_files_tool(query, directory, max_results)
+
+# --------------------------------------
+# Server entry point
+# --------------------------------------
+
+if __name__ == "__main__":
+    logger.info("Starting MCP server...")
+    mcp.run()
