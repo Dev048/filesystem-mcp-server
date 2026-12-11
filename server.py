@@ -1,6 +1,7 @@
 import logging
+import os
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from resources.file_resources import (
     list_directory,
@@ -29,7 +30,7 @@ logger = logging.getLogger(__name__)
 # Create MCP server
 # --------------------------------------
 
-mcp = FastMCP(name="filesystem-mcp-server")
+mcp = MCPServer(name="filesystem-mcp-server")
 
 logger.info("Filesystem MCP Server initialized")
 
@@ -86,13 +87,7 @@ def create_directory(path: str):
 def delete_directory(path: str):
     logger.info(f"Deleting directory: {path}")
     return delete_directory_tool(path)
-# --------------------------------------
-# Server entry point
-# --------------------------------------
 
-if __name__ == "__main__":
-    logger.info("Starting MCP server...")
-    mcp.run()
 
 @mcp.tool()
 def search_files(query: str, directory: str = "", max_results: int = 20):
@@ -100,3 +95,19 @@ def search_files(query: str, directory: str = "", max_results: int = 20):
     logger.info(f"Searching files: {query}")
 
     return search_files_tool(query, directory, max_results)
+
+# --------------------------------------
+# Server entry point
+# --------------------------------------
+
+if __name__ == "__main__":
+    transport = os.environ.get("MCP_TRANSPORT", "stdio")
+    logger.info(f"Starting MCP server ({transport})...")
+
+    if transport == "stdio":
+        mcp.run()
+    elif transport == "http":
+        # Binds 127.0.0.1 by default; the SDK serves Streamable HTTP at /mcp.
+        mcp.run(transport="streamable-http", port=3001)
+    else:
+        raise SystemExit(f"Unknown MCP_TRANSPORT {transport!r}: use 'stdio' or 'http'")
